@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DermAI - Project Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 1rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .sidebar-item:hover { background-color: #f1f5f9; cursor: pointer; }
+        .active-tab { border-left: 4px solid #0d9488; background-color: #f1f5f9; color: #0d9488; font-weight: 600; }
+        .metric-value { font-size: 1.875rem; font-weight: 700; color: #1e293b; }
+        .metric-label { font-size: 0.875rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.025em; }
+        canvas { max-width: 100%; }
+        .btn-medical { background: #0d9488; color: white; transition: all 0.3s ease; }
+        .btn-medical:hover { background: #0f766e; transform: translateY(-1px); }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white border-r border-slate-200 hidden md:flex flex-col sticky top-0 h-screen">
+            <div class="p-6 border-b border-slate-100 flex items-center gap-3">
+                <div class="w-10 h-10 bg-teal-600 rounded-lg flex items-center justify-center text-white">
+                    <i class="fas fa-microscope"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-800 leading-none">DermAI</h1>
+                    <span class="text-xs text-slate-500 font-medium tracking-tighter uppercase">Skin Detection System</span>
+                </div>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-1">
+                <div onclick="showPage('overview')" id="nav-overview" class="sidebar-item active-tab flex items-center gap-3 p-3 rounded-lg text-slate-600">
+                    <i class="fas fa-th-large w-5"></i> Overview
+                </div>
+                <div onclick="showPage('performance')" id="nav-performance" class="sidebar-item flex items-center gap-3 p-3 rounded-lg text-slate-600">
+                    <i class="fas fa-chart-line w-5"></i> Model Performance
+                </div>
+                <div onclick="showPage('architecture')" id="nav-architecture" class="sidebar-item flex items-center gap-3 p-3 rounded-lg text-slate-600">
+                    <i class="fas fa-project-diagram w-5"></i> System Workflow
+                </div>
+                <div onclick="showPage('clinical')" id="nav-clinical" class="sidebar-item flex items-center gap-3 p-3 rounded-lg text-slate-600">
+                    <i class="fas fa-stethoscope w-5"></i> Clinical Features
+                </div>
+                <div onclick="showPage('chatbot')" id="nav-chatbot" class="sidebar-item flex items-center gap-3 p-3 rounded-lg text-slate-600">
+                    <i class="fas fa-robot w-5"></i> DermIQ (RAG)
+                </div>
+                <div onclick="showPage('ethics')" id="nav-ethics" class="sidebar-item flex items-center gap-3 p-3 rounded-lg text-slate-600">
+                    <i class="fas fa-shield-halved w-5"></i> Security & Ethics
+                </div>
+            </nav>
+
+            <div class="p-4 mt-auto border-t border-slate-100 bg-slate-50">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-500">B.T</div>
+                    <div>
+                        <p class="text-xs font-semibold text-slate-700">Project Team</p>
+                        <p class="text-[10px] text-slate-500">Final Year B.Tech</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-8">
+            <!-- Header -->
+            <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <div>
+                    <h2 id="page-title" class="text-2xl font-bold text-slate-800">Project Overview</h2>
+                    <p id="page-desc" class="text-slate-500">Hero dashboard summary of DermAI metrics</p>
+                </div>
+                <div class="flex gap-3">
+                    <a href="https://huggingface.co/spaces/srikarp/dermaAI" target="_blank" class="px-4 py-2 btn-medical rounded-lg text-sm font-semibold shadow-sm flex items-center gap-2">
+                        <i class="fas fa-external-link-alt"></i> View Live Demo
+                    </a>
+                    <button class="px-4 py-2 border border-slate-200 bg-white rounded-lg text-sm font-semibold shadow-sm text-slate-700 flex items-center gap-2">
+                        <i class="fas fa-file-pdf"></i> Download Report
+                    </button>
+                </div>
+            </header>
+
+            <!-- Pages -->
+            <div id="overview" class="page-content">
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="glass-card p-6 border-l-4 border-teal-500">
+                        <p class="metric-label">Test Accuracy</p>
+                        <h3 class="metric-value">75.0%</h3>
+                        <p class="text-xs text-teal-600 mt-1 font-medium"><i class="fas fa-check-circle"></i> Top-1 Accuracy</p>
+                    </div>
+                    <div class="glass-card p-6 border-l-4 border-blue-500">
+                        <p class="metric-label">Disease Classes</p>
+                        <h3 class="metric-value">23</h3>
+                        <p class="text-xs text-blue-600 mt-1 font-medium"><i class="fas fa-layer-group"></i> DermNet Dataset</p>
+                    </div>
+                    <div class="glass-card p-6 border-l-4 border-indigo-500">
+                        <p class="metric-label">Training Data</p>
+                        <h3 class="metric-value">19,500</h3>
+                        <p class="text-xs text-indigo-600 mt-1 font-medium"><i class="fas fa-images"></i> Total Images</p>
+                    </div>
+                    <div class="glass-card p-6 border-l-4 border-amber-500">
+                        <p class="metric-label">Avg. Response</p>
+                        <h3 class="metric-value">4.2s</h3>
+                        <p class="text-xs text-amber-600 mt-1 font-medium"><i class="fas fa-bolt"></i> GPU Inference</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="glass-card p-6">
+                        <h4 class="font-bold text-slate-800 mb-4">Class Distribution (Top 3 vs Bottom 3)</h4>
+                        <div class="h-64">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6">
+                        <h4 class="font-bold text-slate-800 mb-4">Confidence Meter Analysis</h4>
+                        <div class="space-y-6">
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-sm font-medium text-slate-700 italic">Example 1: Clear Diagnosis</span>
+                                    <span class="text-sm font-bold text-teal-600">87.42%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-4">
+                                    <div class="bg-teal-500 h-4 rounded-full" style="width: 87.42%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-sm font-medium text-slate-700 italic">Example 2: Ambiguous Case</span>
+                                    <span class="text-sm font-bold text-amber-500">54.31%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-4">
+                                    <div class="bg-amber-400 h-4 rounded-full" style="width: 54.31%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-blue-50 p-4 rounded-lg border border-blue-100 text-sm text-blue-800">
+                                <strong>USP Note:</strong> Explicit confidence scores prevent user over-reliance, unlike general LLMs.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 2: Performance (Hidden by Default) -->
+            <div id="performance" class="page-content hidden">
+                <div class="grid grid-cols-1 gap-8">
+                    <div class="glass-card p-6">
+                        <h4 class="font-bold text-slate-800 mb-4">Per-Class Precision, Recall & F1-Score</h4>
+                        <div class="h-[400px]">
+                            <canvas id="metricsChart"></canvas>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-4">Weighted F1: 0.62 | Macro F1: 0.61 (N=23 Classes)</p>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="glass-card p-6">
+                            <h4 class="font-bold text-slate-800 mb-4">Training History (28 Epochs)</h4>
+                            <div class="h-64">
+                                <canvas id="historyChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="glass-card p-6">
+                            <h4 class="font-bold text-slate-800 mb-4">Confusion Matrix Summary</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-sm">
+                                    <thead class="bg-slate-50">
+                                        <tr>
+                                            <th class="p-2">Rank</th>
+                                            <th class="p-2">Disease Class</th>
+                                            <th class="p-2">F1-Score</th>
+                                            <th class="p-2">Support</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="performanceTableBody">
+                                        <!-- Populated via script -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 3: Architecture -->
+            <div id="architecture" class="page-content hidden">
+                <div class="glass-card p-8 mb-8 text-center bg-teal-50">
+                    <h4 class="font-bold text-slate-800 mb-6 uppercase tracking-widest text-sm">The 5-Phase Pipeline</h4>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <div class="w-40 p-4 bg-white border border-teal-200 rounded-xl shadow-sm">
+                            <i class="fas fa-camera text-2xl text-teal-600 mb-2"></i>
+                            <h5 class="font-bold text-xs uppercase">1. Input</h5>
+                            <p class="text-[10px] text-slate-500">Image Upload</p>
+                        </div>
+                        <div class="flex items-center text-teal-300 hidden md:block"><i class="fas fa-chevron-right"></i></div>
+                        <div class="w-40 p-4 bg-white border border-teal-200 rounded-xl shadow-sm">
+                            <i class="fas fa-microchip text-2xl text-teal-600 mb-2"></i>
+                            <h5 class="font-bold text-xs uppercase">2. EfficientNet</h5>
+                            <p class="text-[10px] text-slate-500">Disease Class Predict</p>
+                        </div>
+                        <div class="flex items-center text-teal-300 hidden md:block"><i class="fas fa-chevron-right"></i></div>
+                        <div class="w-40 p-4 bg-white border border-teal-200 rounded-xl shadow-sm">
+                            <i class="fas fa-list-check text-2xl text-teal-600 mb-2"></i>
+                            <h5 class="font-bold text-xs uppercase">3. Logic</h5>
+                            <p class="text-[10px] text-slate-500">Symptom Matching</p>
+                        </div>
+                        <div class="flex items-center text-teal-300 hidden md:block"><i class="fas fa-chevron-right"></i></div>
+                        <div class="w-40 p-4 bg-white border border-teal-200 rounded-xl shadow-sm">
+                            <i class="fas fa-envelope-open-text text-2xl text-teal-600 mb-2"></i>
+                            <h5 class="font-bold text-xs uppercase">4. Verification</h5>
+                            <p class="text-[10px] text-slate-500">Dual Email Loop</p>
+                        </div>
+                        <div class="flex items-center text-teal-300 hidden md:block"><i class="fas fa-chevron-right"></i></div>
+                        <div class="w-40 p-4 bg-white border border-teal-200 rounded-xl shadow-sm">
+                            <i class="fas fa-comment-medical text-2xl text-teal-600 mb-2"></i>
+                            <h5 class="font-bold text-xs uppercase">5. DermIQ</h5>
+                            <p class="text-[10px] text-slate-500">RAG Query System</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 overflow-x-auto">
+                    <h4 class="font-bold text-slate-800 mb-4">Competitive Landscape (DermAI vs ChatGPT)</h4>
+                    <table class="w-full text-sm border-collapse">
+                        <thead class="bg-slate-100">
+                            <tr>
+                                <th class="p-3 text-left border">Feature</th>
+                                <th class="p-3 text-left border bg-teal-50">DermAI (Our System)</th>
+                                <th class="p-3 text-left border">ChatGPT / LLMs</th>
+                                <th class="p-3 text-left border">Research CNNs</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="p-3 border font-medium">Confidence Score</td>
+                                <td class="p-3 border bg-teal-50 text-teal-700 font-bold">Explicit (0-100%)</td>
+                                <td class="p-3 border">Textual / Generative</td>
+                                <td class="p-3 border">Raw Softmax</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border font-medium">Drug Accuracy</td>
+                                <td class="p-3 border bg-teal-50 text-teal-700 font-bold">Tiered (OTC Only)</td>
+                                <td class="p-3 border text-red-500">High Hallucination Risk</td>
+                                <td class="p-3 border">Not Included</td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 border font-medium">Medical Loop</td>
+                                <td class="p-3 border bg-teal-50 text-teal-700 font-bold">Doctor Verification Email</td>
+                                <td class="p-3 border">None (Isolated)</td>
+                                <td class="p-3 border">None</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Page 4: Clinical -->
+            <div id="clinical" class="page-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="glass-card p-6">
+                        <h4 class="font-bold text-slate-800 mb-4">Verification Email Workflow</h4>
+                        <div class="space-y-4">
+                            <div class="p-4 border border-slate-200 rounded shadow-inner bg-white">
+                                <span class="text-[10px] uppercase font-bold text-slate-400">Patient Report</span>
+                                <h6 class="text-teal-700 font-bold text-xs mt-1 italic">"We detected [Disease Name] with 87% confidence..."</h6>
+                                <p class="text-[10px] mt-1 text-slate-500">Includes symptom matches and safe OTC recommendations.</p>
+                            </div>
+                            <div class="p-4 border border-teal-200 rounded shadow-inner bg-teal-50">
+                                <span class="text-[10px] uppercase font-bold text-teal-400">Doctor Alert</span>
+                                <h6 class="text-teal-700 font-bold text-xs mt-1">"URGENT: Case #821 Verification Required..."</h6>
+                                <p class="text-[10px] mt-1 text-slate-500">Includes raw clinical metadata and user-provided photos for remote triage.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6">
+                        <h4 class="font-bold text-slate-800 mb-4">Medicine Recommendation Tiers</h4>
+                        <div class="grid grid-cols-1 gap-3">
+                            <div class="p-3 rounded-lg border-l-4 border-green-500 bg-green-50">
+                                <h5 class="text-xs font-bold text-green-700 uppercase">Tier 1: Topical (OTC)</h5>
+                                <p class="text-[10px] text-green-600">Creams/Lotions matched to DermNet taxonomy.</p>
+                            </div>
+                            <div class="p-3 rounded-lg border-l-4 border-blue-500 bg-blue-50">
+                                <h5 class="text-xs font-bold text-blue-700 uppercase">Tier 2: Oral (Prescription Only)</h5>
+                                <p class="text-[10px] text-blue-600">Visible in report but marked as "Consult Doctor".</p>
+                            </div>
+                            <div class="p-3 rounded-lg border-l-4 border-red-500 bg-red-50">
+                                <h5 class="text-xs font-bold text-red-700 uppercase">Tier 3: Caution</h5>
+                                <p class="text-[10px] text-red-600">Allergy warnings & mandatory clinical visit note.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 5: Chatbot -->
+            <div id="chatbot" class="page-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="glass-card p-6">
+                        <h4 class="font-bold text-slate-800 mb-4">DermIQ Evaluation (30-Query Test)</h4>
+                        <div class="h-64">
+                            <canvas id="ragChart"></canvas>
+                        </div>
+                        <div class="mt-4 p-4 bg-slate-50 rounded text-xs">
+                            <p class="font-bold text-slate-700"><i class="fas fa-shield-virus text-teal-600 mr-2"></i> Hallucination Guardrail</p>
+                            <p class="text-slate-500 mt-1">Unlike ChatGPT which fabricated 2/3 drug names in test cases, DermIQ (Cohere + FAISS) returned ZERO fabricated medicine names due to fixed RAG source constraints.</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6">
+                        <h4 class="font-bold text-slate-800 mb-4">Chatbot Confidence Indicators</h4>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-4 p-3 bg-green-100 rounded-lg">
+                                <div class="px-2 py-1 bg-green-600 text-white rounded text-[10px] font-bold">HIGH</div>
+                                <div class="text-[11px] text-green-800">"Acne Vulgaris is primarily caused by Sebum blockage..." (95% Vector Match)</div>
+                            </div>
+                            <div class="flex items-center gap-4 p-3 bg-amber-100 rounded-lg">
+                                <div class="px-2 py-1 bg-amber-600 text-white rounded text-[10px] font-bold">MED</div>
+                                <div class="text-[11px] text-amber-800">"Potential signs of localized infection observed..." (62% Vector Match)</div>
+                            </div>
+                            <div class="flex items-center gap-4 p-3 bg-red-100 rounded-lg">
+                                <div class="px-2 py-1 bg-red-600 text-white rounded text-[10px] font-bold">LOW</div>
+                                <div class="text-[11px] text-red-800">"Context missing. Please rephrase or consult a specialist."</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 6: Ethics -->
+            <div id="ethics" class="page-content hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="glass-card p-6 flex gap-4 items-start">
+                        <div class="w-12 h-12 bg-teal-100 rounded flex items-center justify-center text-teal-600 flex-shrink-0">
+                            <i class="fas fa-lock text-xl"></i>
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-slate-800">No Persistent Storage</h5>
+                            <p class="text-xs text-slate-500 mt-1">Uploaded images are processed in-memory and deleted immediately after inference (In-line with GDPR).</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-6 flex gap-4 items-start">
+                        <div class="w-12 h-12 bg-blue-100 rounded flex items-center justify-center text-blue-600 flex-shrink-0">
+                            <i class="fas fa-user-md text-xl"></i>
+                        </div>
+                        <div>
+                            <h5 class="font-bold text-slate-800">Responsible AI Disclaimer</h5>
+                            <p class="text-xs text-slate-500 mt-1">Every interface includes a mandatory notice: "This tool is for educational support, not a clinical diagnosis."</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card p-6">
+                    <h4 class="font-bold text-slate-800 mb-6">Future Scope Roadmap</h4>
+                    <div class="relative border-l-2 border-slate-200 ml-4 space-y-8">
+                        <div class="relative pl-8">
+                            <div class="absolute -left-2.5 top-0 w-5 h-5 bg-teal-500 rounded-full border-4 border-white"></div>
+                            <h6 class="text-sm font-bold text-slate-800">Phase 1: Grad-CAM Explainability</h6>
+                            <p class="text-xs text-slate-500">Visual heatmaps to show exactly which pixels influenced the model prediction.</p>
+                        </div>
+                        <div class="relative pl-8">
+                            <div class="absolute -left-2.5 top-0 w-5 h-5 bg-slate-300 rounded-full border-4 border-white"></div>
+                            <h6 class="text-sm font-bold text-slate-800">Phase 2: Vision Transformer (ViT) Migration</h6>
+                            <p class="text-xs text-slate-500">Evaluating transformer architectures for better global feature extraction.</p>
+                        </div>
+                        <div class="relative pl-8">
+                            <div class="absolute -left-2.5 top-0 w-5 h-5 bg-slate-300 rounded-full border-4 border-white"></div>
+                            <h6 class="text-sm font-bold text-slate-800">Phase 3: Real-time Video Analysis</h6>
+                            <p class="text-xs text-slate-500">WebRTC implementation for real-time scanning during telemedicine sessions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Meta -->
+            <footer class="mt-12 pt-6 border-t border-slate-200 text-center md:text-left flex flex-col md:flex-row justify-between gap-4">
+                <div class="text-xs text-slate-400">
+                    &copy; 2024 DermAI Project Team. All Rights Reserved.
+                </div>
+                <div class="text-xs text-slate-400 font-medium italic">
+                    Dataset: DermNet (19,500 images) | Model: EfficientNetB0
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            // Remove active style from all nav
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active-tab'));
+            
+            // Show selected page
+            document.getElementById(pageId).classList.remove('hidden');
+            document.getElementById('nav-' + pageId).classList.add('active-tab');
+
+            // Update Header
+            const titles = {
+                'overview': 'Project Overview',
+                'performance': 'Model Performance Metrics',
+                'architecture': 'System Architecture & Logic',
+                'clinical': 'Clinical UI & Emails',
+                'chatbot': 'DermIQ RAG Engine',
+                'ethics': 'Security & Roadmap'
+            };
+            const descs = {
+                'overview': 'Hero dashboard summary of DermAI metrics',
+                'performance': 'Statistical analysis of the EfficientNetB0 classifier',
+                'architecture': 'Five-phase pipeline and competitive landscape',
+                'clinical': 'Verification workflows and tiered recommendations',
+                'chatbot': 'Vector-search performance vs traditional LLMs',
+                'ethics': 'HIPAA compliance, encryption, and future goals'
+            };
+            document.getElementById('page-title').innerText = titles[pageId];
+            document.getElementById('page-desc').innerText = descs[pageId];
+        }
+
+        window.onload = function() {
+            // Chart 1: Distribution
+            new Chart(document.getElementById('distributionChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Acne', 'Eczema', 'Warts', 'Others (20 classes)'],
+                    datasets: [{
+                        data: [1200, 1100, 950, 16250],
+                        backgroundColor: ['#0d9488', '#3b82f6', '#6366f1', '#f1f5f9']
+                    }]
+                },
+                options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' }}}
+            });
+
+            // Chart 2: Performance Bar
+            const classes = ['Acne Vulgaris', 'Eczema', 'Psoriasis', 'Warts', 'Melanoma', 'Keratosis', 'Urticaria', 'Fungal', 'Scabies', 'Rosacea'];
+            new Chart(document.getElementById('metricsChart'), {
+                type: 'bar',
+                data: {
+                    labels: classes,
+                    datasets: [
+                        { label: 'F1 Score', data: [0.82, 0.79, 0.74, 0.71, 0.68, 0.65, 0.62, 0.59, 0.55, 0.52], backgroundColor: '#0d9488' },
+                        { label: 'Precision', data: [0.84, 0.81, 0.76, 0.73, 0.70, 0.67, 0.64, 0.61, 0.57, 0.54], backgroundColor: '#3b82f6' }
+                    ]
+                },
+                options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 1 } } }
+            });
+
+            // Chart 3: History
+            new Chart(document.getElementById('historyChart'), {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 28}, (_, i) => i + 1),
+                    datasets: [
+                        { label: 'Train Acc', data: [0.3, 0.45, 0.52, 0.58, 0.61, 0.65, 0.68, 0.7, 0.72, 0.74, 0.76, 0.78, 0.79, 0.81, 0.82, 0.83, 0.84, 0.85, 0.86, 0.87, 0.88, 0.89, 0.89, 0.9, 0.91, 0.91, 0.92, 0.92], borderColor: '#0d9488', tension: 0.3 },
+                        { label: 'Val Acc', data: [0.28, 0.4, 0.48, 0.52, 0.55, 0.58, 0.61, 0.63, 0.65, 0.67, 0.68, 0.7, 0.71, 0.72, 0.73, 0.73, 0.74, 0.74, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75], borderColor: '#3b82f6', tension: 0.3 }
+                    ]
+                },
+                options: { maintainAspectRatio: false }
+            });
+
+            // Chart 4: RAG
+            new Chart(document.getElementById('ragChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['High Confidence', 'Moderate', 'Low/No Info'],
+                    datasets: [{
+                        label: 'N=30 Queries',
+                        data: [18, 9, 3],
+                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444']
+                    }]
+                },
+                options: { indexAxis: 'y', maintainAspectRatio: false }
+            });
+
+            // Populate Table
+            const tableData = [
+                { rank: 1, name: 'Acne & Rosacea', f1: '0.82', support: '1,204' },
+                { rank: 2, name: 'Eczema', f1: '0.79', support: '1,150' },
+                { rank: 3, name: 'Fungal Infections', f1: '0.74', support: '980' },
+                { rank: 22, name: 'Rare Systemic', f1: '0.41', support: '120' },
+                { rank: 23, name: 'Vascular Tumors', f1: '0.38', support: '95' }
+            ];
+            const tbody = document.getElementById('performanceTableBody');
+            tableData.forEach(row => {
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50">
+                        <td class="p-2 font-medium">${row.rank}</td>
+                        <td class="p-2">${row.name}</td>
+                        <td class="p-2 font-bold ${row.rank > 20 ? 'text-red-500' : 'text-teal-600'}">${row.f1}</td>
+                        <td class="p-2 text-slate-500">${row.support}</td>
+                    </tr>
+                `;
+            });
+        };
+    </script>
+</body>
+</html>
